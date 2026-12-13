@@ -25,6 +25,9 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	// Signs the dev client into a real account, so deposits can be tested on a server
+	runtimeOnly files("../dev_auth/build/libs/devauth-fabric-1.0.0+mc26.4.jar")
 	
 	// Uncomment the following line to enable the deprecated Fabric API modules. 
 	// These are included in the Fabric API production distribution and allow you to update your mod to the latest modules at a later more convenient time.
