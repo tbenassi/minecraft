@@ -1,0 +1,47 @@
+# Hot Deposit
+
+Fabric client mod for Minecraft 26.4 that empties your inventory into the containers
+around you with one keypress.
+
+Press the hot deposit key (N by default) and the mod walks every marked container
+within reach, opens it, shift-clicks in every item the container already holds, and
+closes it again. The container screens never appear on screen, so the whole run looks
+like your inventory draining.
+
+Client-side only. Nothing is installed on the server.
+
+## Features
+
+- One keypress deposits into every marked container in reach, one container at a time.
+- Per-container opt-in: a checkbox on the container's screen marks it for deposits.
+  Unmarked containers are left alone.
+- Works with chests (including double and trapped), barrels, shulker boxes, ender
+  chests, storage minecarts and chest boats, and with mules, donkeys and llamas.
+- Only moves items the target container already contains, so your tools and food stay
+  put and nothing lands in the wrong box.
+- Marks are remembered per world or server, in `config/hot-deposit/`.
+- Press the key again mid-run to cancel.
+- The keybind is rebindable; a hotbar message reports each stack as it moves.
+
+## Not yet implemented
+
+- Silence the container opening and closing while a deposit runs. Each container
+  currently plays its open and close sound and animates its lid, which gets loud when
+  a deposit covers a wall of chests. The client-side sound and lid animation both come
+  from `ChestBlockEntity.triggerEvent(int, int)` reached through
+  `Level.blockEvent(BlockPos, Block, int, int)`, so the container being deposited can
+  drop that event while hand-opened containers keep behaving normally.
+
+## Requirements
+
+- Minecraft 26.4, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4
+- Java 25
+
+## Build and run
+
+```bash
+cd hot_deposit
+export JAVA_HOME=/path/to/jdk-25   # Loom 1.20 refuses to configure on a Java 21 JVM
+./gradlew build          # jar in build/libs/
+./gradlew runClient      # dev client; loads ../dev_auth so you can log in and test online
+```
