@@ -12,16 +12,24 @@ Client-side only. Nothing is installed on the server.
 
 ## Features
 
-- One keypress deposits into every marked container in reach, one container at a time.
+- Fully client-side: nothing is installed on the server, and it works on any server that
+  lets you open a container. No server mod, no plugin, no datapack.
+- Deposits into chests and other containers with a single keypress.
+- The hotkey is rebindable, like any vanilla keybind.
 - Per-container opt-in: a checkbox on the container's screen marks it for deposits.
   Unmarked containers are left alone.
 - Works with chests (including double and trapped), barrels, shulker boxes, ender
   chests, storage minecarts and chest boats, and with mules, donkeys and llamas.
 - Only moves items the target container already contains, so your tools and food stay
   put and nothing lands in the wrong box.
+- Empties the hotbar too, not just the main inventory.
+- A double chest counts as one container, so the second half is not visited again.
+  An ender chest is only deposited into once per run, however many are in reach.
+- Respects your reach: containers are only considered within your block interaction
+  range, and blocked chests (something sitting on the lid) are skipped.
 - Marks are remembered per world or server, in `config/hot-deposit/`.
 - Press the key again mid-run to cancel.
-- The keybind is rebindable; a hotbar message reports each stack as it moves.
+- A hotbar message reports each stack as it moves.
 
 ## Not yet implemented
 
