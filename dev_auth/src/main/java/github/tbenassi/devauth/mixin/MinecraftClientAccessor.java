@@ -1,13 +1,12 @@
 package github.tbenassi.devauth.mixin;
 
 import com.mojang.authlib.minecraft.UserApiService;
-import com.mojang.authlib.yggdrasil.ProfileResult;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.SocialInteractionsManager;
-import net.minecraft.client.realms.RealmsPeriodicCheckers;
-import net.minecraft.client.session.ProfileKeys;
-import net.minecraft.client.session.Session;
-import net.minecraft.client.session.report.AbuseReportContext;
+import com.mojang.authlib.services.ProfileResult;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+import net.minecraft.client.gui.screens.social.PlayerSocialManager;
+import net.minecraft.client.multiplayer.ProfileKeyPairManager;
+import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -17,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Provides the means to access protected members of the Minecraft client.
  */
-@Mixin(MinecraftClient.class)
+@Mixin(Minecraft.class)
 public interface MinecraftClientAccessor
 {
     /**
@@ -27,7 +26,7 @@ public interface MinecraftClientAccessor
      */
     @Accessor
     @Mutable
-    void setSession(Session session);
+    void setUser(User session);
 
     /**
      * Sets the game profile.
@@ -36,7 +35,7 @@ public interface MinecraftClientAccessor
      */
     @Accessor
     @Mutable
-    void setGameProfileFuture(CompletableFuture<ProfileResult> future);
+    void setProfileFuture(CompletableFuture<ProfileResult> future);
 
     /**
      * Sets the Minecraft user API service.
@@ -54,7 +53,7 @@ public interface MinecraftClientAccessor
      */
     @Accessor
     @Mutable
-    void setSocialInteractionsManager(SocialInteractionsManager socialInteractionsManager);
+    void setPlayerSocialManager(PlayerSocialManager socialInteractionsManager);
 
     /**
      * Sets the Minecraft profile keys.
@@ -63,7 +62,7 @@ public interface MinecraftClientAccessor
      */
     @Accessor
     @Mutable
-    void setProfileKeys(ProfileKeys profileKeys);
+    void setProfileKeyPairManager(ProfileKeyPairManager profileKeys);
 
     /**
      * Sets the Minecraft abuse report context.
@@ -72,14 +71,5 @@ public interface MinecraftClientAccessor
      */
     @Accessor
     @Mutable
-    void setAbuseReportContext(AbuseReportContext abuseReportContext);
-
-    /**
-     * Sets the Minecraft Realms periodic checkers.
-     *
-     * @param realmsPeriodicCheckers new Minecraft Realms periodic checkers
-     */
-    @Accessor
-    @Mutable
-    void setRealmsPeriodicCheckers(RealmsPeriodicCheckers realmsPeriodicCheckers);
+    void setReportingContext(ReportingContext abuseReportContext);
 }

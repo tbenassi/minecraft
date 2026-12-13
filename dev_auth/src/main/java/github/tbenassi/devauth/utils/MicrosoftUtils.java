@@ -2,12 +2,12 @@ package github.tbenassi.devauth.utils;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.Blaze3D;
 import com.sun.net.httpserver.HttpServer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.session.Session;
-import net.minecraft.util.JsonHelper;
-import net.minecraft.util.Util;
+import net.minecraft.client.User;
+import net.minecraft.util.GsonHelper;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.NameValuePair;
@@ -76,7 +76,7 @@ public final class MicrosoftUtils
             final Function<Boolean, @NotNull String> browserMessage, final Executor executor
     )
     {
-        return acquireMSAuthCode(url -> Util.getOperatingSystem().open(url), browserMessage, executor);
+        return acquireMSAuthCode(url -> Blaze3D.openUri(url), browserMessage, executor);
     }
 
     /**
@@ -235,7 +235,7 @@ public final class MicrosoftUtils
                 final org.apache.http.HttpResponse res = client.execute(request);
 
                 // Attempt to parse the response body as JSON and extract the access token
-                final JsonObject json = JsonHelper.deserialize(EntityUtils.toString(res.getEntity()));
+                final JsonObject json = GsonHelper.parse(EntityUtils.toString(res.getEntity()));
                 return Optional.ofNullable(json.get("access_token"))
                                .map(JsonElement::getAsString)
                                .filter(token -> !token.isBlank())
@@ -303,7 +303,7 @@ public final class MicrosoftUtils
                 // Attempt to parse the response body as JSON and extract the access token
                 // NB: No response body is sent if the response is not ok
                 final JsonObject json = res.getStatusLine().getStatusCode() == 200
-                                        ? JsonHelper.deserialize(EntityUtils.toString(res.getEntity()))
+                                        ? GsonHelper.parse(EntityUtils.toString(res.getEntity()))
                                         : new JsonObject();
                 return Optional.ofNullable(json.get("Token"))
                                .map(JsonElement::getAsString)
@@ -372,7 +372,7 @@ public final class MicrosoftUtils
                 // Attempt to parse the response body as JSON and extract the access token and user hash
                 // NB: No response body is sent if the response is not ok
                 final JsonObject json = res.getStatusLine().getStatusCode() == 200
-                                        ? JsonHelper.deserialize(EntityUtils.toString(res.getEntity()))
+                                        ? GsonHelper.parse(EntityUtils.toString(res.getEntity()))
                                         : new JsonObject();
                 return Optional.ofNullable(json.get("Token"))
                                .map(JsonElement::getAsString)
@@ -437,7 +437,7 @@ public final class MicrosoftUtils
                 final org.apache.http.HttpResponse res = client.execute(request);
 
                 // Attempt to parse the response body as JSON and extract the access token
-                final JsonObject json = JsonHelper.deserialize(EntityUtils.toString(res.getEntity()));
+                final JsonObject json = GsonHelper.parse(EntityUtils.toString(res.getEntity()));
                 return Optional.ofNullable(json.get("access_token"))
                                .map(JsonElement::getAsString)
                                .filter(token -> !token.isBlank())
@@ -452,7 +452,7 @@ public final class MicrosoftUtils
                                    // decode token
                                    String payload = token.split("\\.")[1];
                                    String decoded = new String(java.util.Base64.getDecoder().decode(payload));
-                                   JsonElement jsonElement = JsonHelper.deserialize(decoded);
+                                   JsonElement jsonElement = GsonHelper.parse(decoded);
                                    LOGGER.info("Expires at: {}", jsonElement.getAsJsonObject().get("exp").getAsLong());
 
                                    return token;
@@ -484,7 +484,7 @@ public final class MicrosoftUtils
      * @param executor executor to run the login task on
      * @return completable future for the new Minecraft session
      */
-    public static CompletableFuture<Session> login(final String mcToken, final Executor executor)
+    public static CompletableFuture<User> login(final String mcToken, final Executor executor)
     {
         return CompletableFuture.supplyAsync(() -> {
             LOGGER.info("Fetching Minecraft profile...");
@@ -500,7 +500,7 @@ public final class MicrosoftUtils
                 final org.apache.http.HttpResponse res = client.execute(request);
 
                 // Attempt to parse the response body as JSON and extract the profile
-                final JsonObject json = JsonHelper.deserialize(EntityUtils.toString(res.getEntity()));
+                final JsonObject json = GsonHelper.parse(EntityUtils.toString(res.getEntity()));
                 return Optional.ofNullable(json.get("id"))
                                .map(JsonElement::getAsString)
                                .filter(uuid -> !uuid.isBlank())
@@ -515,7 +515,7 @@ public final class MicrosoftUtils
                                .map(uuid -> {
                                    LOGGER.info("Fetched Minecraft profile! (name={}, uuid={})",
                                        json.get("name").getAsString(), uuid);
-                                   return new Session(
+                                   return new User(
                                        json.get("name").getAsString(),
                                        uuid,
                                        mcToken,
@@ -600,7 +600,7 @@ public final class MicrosoftUtils
         // decode token
         String payload = accessToken.split("\\.")[1];
         String decoded = new String(java.util.Base64.getDecoder().decode(payload));
-        return JsonHelper.deserialize(decoded);
+        return GsonHelper.parse(decoded);
     }
 
     public static boolean isTokenExpired(JsonObject decodedToken) {

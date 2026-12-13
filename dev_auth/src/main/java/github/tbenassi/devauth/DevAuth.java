@@ -6,10 +6,9 @@ import github.tbenassi.devauth.utils.MicrosoftUtils;
 import github.tbenassi.devauth.utils.SessionUtils;
 import me.shedaniel.autoconfig.ConfigHolder;
 import net.fabricmc.api.ClientModInitializer;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.toast.SystemToast;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,8 +99,8 @@ public class DevAuth implements ClientModInitializer {
                     // Add a toast that greets the player
                     SystemToast.add(
                             // get the minecraft client
-                            MinecraftClient.getInstance().getToastManager(), SystemToast.Type.PERIODIC_NOTIFICATION,
-                            Text.translatable("gui.devauth.toast.greeting", Text.literal(session.getUsername())), null
+                            Minecraft.getInstance().gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                            Component.translatable("gui.devauth.toast.greeting", Component.literal(session.getName())), null
                     );
 
                     // Mark the task as successful, in turn closing the screen
