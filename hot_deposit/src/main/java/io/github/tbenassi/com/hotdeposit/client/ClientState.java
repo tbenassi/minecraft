@@ -7,10 +7,10 @@ import io.github.tbenassi.com.hotdeposit.client.mixin.MinecraftServerAccessor;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.network.ServerInfo;
-import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.server.IntegratedServer;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedReader;
@@ -45,14 +45,14 @@ public class ClientState {
         ClientPlayConnectionEvents.DISCONNECT.register(ClientState::saveServerStateFile);
     }
 
-    private static void initServerStateFile(ClientPlayNetworkHandler handler, PacketSender sender, MinecraftClient client) {
-        IntegratedServer integratedServer = client.getServer();
-        ServerInfo currentServerEntry = client.getCurrentServerEntry();
+    private static void initServerStateFile(ClientPacketListener handler, PacketSender sender, Minecraft client) {
+        IntegratedServer integratedServer = client.getSingleplayerServer();
+        ServerData currentServerEntry = client.getCurrentServer();
         String fileName;
         if (integratedServer != null) {
-            fileName = ((MinecraftServerAccessor) integratedServer).getSession().getDirectoryName();
+            fileName = ((MinecraftServerAccessor) integratedServer).getStorageSource().getLevelId();
         } else if (currentServerEntry != null) {
-            fileName = currentServerEntry.address.replace(":", "colon");
+            fileName = currentServerEntry.ip.replace(":", "colon");
         } else {
             HotDepositClient.LOGGER.debug("Failed to get server or level name");
             return;
@@ -81,7 +81,7 @@ public class ClientState {
         }
     }
 
-    private static void saveServerStateFile(ClientPlayNetworkHandler handler, MinecraftClient client) {
+    private static void saveServerStateFile(ClientPacketListener handler, Minecraft client) {
         if (currentStateFile == null) {
             HotDepositClient.LOGGER.debug("Current state file is null");
             return;

@@ -1,44 +1,43 @@
 package io.github.tbenassi.com.hotdeposit.client;
 
 import io.github.tbenassi.com.hotdeposit.client.mixin.MountScreenAccessor;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.enums.ChestType;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.screen.ingame.MountScreen;
-import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.AbstractHorseEntity;
-import net.minecraft.entity.vehicle.VehicleInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
 import java.util.UUID;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 /**
  * Wrapper for container sources - either a BlockEntity or an Entity with inventory.
  */
 public class ChestLikeEntity {
-    private final World world;
+    private final Level world;
     private final BlockPos pos;
     private final BlockEntity blockEntity;
     private final Entity entity;
 
     public ChestLikeEntity(BlockEntity blockEntity) {
-        this.world = blockEntity.getWorld();
-        this.pos = blockEntity.getPos();
+        this.world = blockEntity.getLevel();
+        this.pos = blockEntity.getBlockPos();
         this.blockEntity = blockEntity;
         this.entity = null;
     }
 
     public ChestLikeEntity(Entity entity) {
-        this.world = entity.getEntityWorld();
-        this.pos = entity.getBlockPos();
+        this.world = entity.level();
+        this.pos = entity.blockPosition();
         this.blockEntity = null;
         this.entity = entity;
     }
@@ -51,7 +50,7 @@ public class ChestLikeEntity {
         if (isBlockEntity()) {
             return ClientState.isBlockContainerChecked(pos.asLong());
         } else if (isEntity()) {
-            return ClientState.isEntityContainerChecked(entity.getUuid());
+            return ClientState.isEntityContainerChecked(entity.getUUID());
         }
         return false;
     }
@@ -63,7 +62,7 @@ public class ChestLikeEntity {
         if (isBlockEntity()) {
             ClientState.toggleBlockContainerChecked(pos.asLong(), enabled);
         } else if (isEntity()) {
-            ClientState.toggleEntityContainerChecked(entity.getUuid(), enabled);
+            ClientState.toggleEntityContainerChecked(entity.getUUID(), enabled);
         }
     }
 
@@ -71,17 +70,17 @@ public class ChestLikeEntity {
      * Get the entity UUID if this is an entity container.
      */
     public UUID getEntityUuid() {
-        return entity != null ? entity.getUuid() : null;
+        return entity != null ? entity.getUUID() : null;
     }
 
     public static boolean isValidChestLikeBlockEntity(BlockEntity blockEntity) {
-        if (!(blockEntity instanceof Inventory inv)) return false;
-        return inv.size() >= 27;
+        if (!(blockEntity instanceof Container inv)) return false;
+        return inv.getContainerSize() >= 27;
     }
 
     public static boolean isValidChestLikeEntity(Entity entity) {
-        if (entity instanceof VehicleInventory vi) return vi.size() >= 27;
-        if (entity instanceof AbstractHorseEntity e){
+        if (entity instanceof ContainerEntity vi) return vi.getContainerSize() >= 27;
+        if (entity instanceof AbstractHorse e){
             HotDepositClient.LOGGER.debug("Horse inventory size: {}", e.getInventorySize());
             return e.getInventorySize() >= 15;
         }
@@ -89,13 +88,13 @@ public class ChestLikeEntity {
     }
 
     public static boolean isValidContainerScreen(Screen screen) {
-        if (!(screen instanceof HandledScreen<?>)) return false;
+        if (!(screen instanceof AbstractContainerScreen<?>)) return false;
         return switch (screen) {
             case ShulkerBoxScreen ignored -> true;
-            case GenericContainerScreen ignored -> true;
-            case MountScreen<?> ms -> {
+            case ContainerScreen ignored -> true;
+            case AbstractMountInventoryScreen<?> ms -> {
                 HotDepositClient.LOGGER.debug("Checking MountScreen for horse inventory");
-                yield ((MountScreenAccessor) ms).getMount() instanceof AbstractHorseEntity entity
+                yield ((MountScreenAccessor) ms).getMount() instanceof AbstractHorse entity
                         && entity.getInventorySize() >= 15;
             }
 
@@ -125,14 +124,14 @@ public class ChestLikeEntity {
 
     public Boolean isDoubleChest() {
         if (this.blockEntity != null && this.blockEntity instanceof ChestBlockEntity) {
-            BlockPos pos = blockEntity.getPos();
-            World world = blockEntity.getWorld();
+            BlockPos pos = blockEntity.getBlockPos();
+            Level world = blockEntity.getLevel();
             BlockState state = null;
             if (world != null) {
                 state = world.getBlockState(pos);
             }
             if (state != null) {
-                return state.getBlock() instanceof ChestBlock && state.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE;
+                return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE;
             }
         }
         return false;

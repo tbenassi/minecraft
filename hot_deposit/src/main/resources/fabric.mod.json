@@ -1,31 +1,31 @@
 {
-	"schemaVersion": 1,
-	"id": "hot-deposit",
-	"version": "${version}",
-	"name": "Hot Deposit",
-	"description": "Quickly deposit inventory items into nearby marked containers with a single keybind (N key). Supports chests, barrels, shulker boxes, and minecart chests.",
-	"authors": [
-		"tbenassi"
-	],
-	"contact": {
-		"email": "tjbenassi@gmail.com"
-	},
-	"license": "CC0-1.0",
-	"icon": "assets/hot-deposit/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"client": [
-			"io.github.tbenassi.com.hotdeposit.client.HotDepositClient"
-		]
-	},
-	"mixins": [
-		"hot_deposit.mixins.json"
-	],
-	"depends": {
-		"minecraft": ">=1.21.11",
-		"fabricloader": ">=0.18.4",
-		"fabric-api": "*",
-		"java": ">=21"
-	},
-	"suggests": {}
+  "schemaVersion": 1,
+  "id": "hot-deposit",
+  "version": "${version}",
+  "name": "Hot Deposit",
+  "description": "Quickly deposit inventory items into nearby marked containers with a single keybind (N key). Supports chests, barrels, shulker boxes, and minecart chests.",
+  "authors": [
+    "tbenassi"
+  ],
+  "contact": {
+    "email": "tjbenassi@gmail.com"
+  },
+  "license": "CC0-1.0",
+  "icon": "assets/hot-deposit/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "io.github.tbenassi.com.hotdeposit.client.HotDepositClient"
+    ]
+  },
+  "mixins": [
+    "hot_deposit.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "~26.4",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "java": ">=25"
+  },
+  "suggests": {}
 }

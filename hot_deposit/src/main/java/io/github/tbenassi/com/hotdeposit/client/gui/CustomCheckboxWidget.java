@@ -1,38 +1,39 @@
 package io.github.tbenassi.com.hotdeposit.client.gui;
 
-import io.github.cottonmc.cotton.gui.widget.data.Vec2i;
+import io.github.tbenassi.com.hotdeposit.client.Vec2i;
 import io.github.tbenassi.com.hotdeposit.client.mixin.HandledScreenAccessor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import java.util.Optional;
 import java.util.function.Function;
 
 @Environment(EnvType.CLIENT)
-public class CustomCheckboxWidget extends ClickableWidget {
-    private static final Identifier TEXTURE_CUSTOM = Identifier.of("hot-deposit", "textures/gui/checkbox_texture.png");
+public class CustomCheckboxWidget extends AbstractWidget {
+    private static final Identifier TEXTURE_CUSTOM = Identifier.fromNamespaceAndPath("hot-deposit", "textures/gui/checkbox_texture.png");
+    private static final int TEXTURE_WIDTH = 64;
+    private static final int TEXTURE_HEIGHT = 64;
     private static final int TEXT_COLOR = 0x636363;
     private final boolean showMessage;
-    private final HandledScreen<?> parent;
+    private final AbstractContainerScreen<?> parent;
     private final Optional<Function<HandledScreenAccessor, Vec2i>> posUpdater;
     private boolean checked;
     private final Callback callback;
 
     CustomCheckboxWidget(int x, int y, int width, int height,
-                         Text message, boolean checked, Callback callback, Boolean showMessage, HandledScreen<?> parent,
+                         Component message, boolean checked, Callback callback, Boolean showMessage, AbstractContainerScreen<?> parent,
                          Optional<Function<HandledScreenAccessor, Vec2i>> posUpdater
     ) {
         super(x, y, width, height, message);
@@ -41,12 +42,12 @@ public class CustomCheckboxWidget extends ClickableWidget {
         this.showMessage = showMessage;
         this.parent = parent;
         this.posUpdater = posUpdater;
-        this.setTooltip(Tooltip.of(message));
-        Screens.getButtons(parent).add(this);
+        this.setTooltip(Tooltip.create(message));
+        Screens.getWidgets(parent).add(this);
     }
 
     @Override
-    public void onClick(Click click, boolean doubled) {
+    public void onClick(MouseButtonEvent click, boolean doubled) {
         this.checked = !this.checked;
         this.callback.onValueChange(this, this.checked);
     }
@@ -61,44 +62,38 @@ public class CustomCheckboxWidget extends ClickableWidget {
     }
 
     @Override
-    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-        builder.put(NarrationPart.TITLE, this.getNarrationMessage());
+    protected void updateWidgetNarration(NarrationElementOutput builder) {
+        builder.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.checkbox.usage.focused"));
+                builder.add(NarratedElementType.USAGE, Component.translatable("narration.checkbox.usage.focused"));
             } else {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.checkbox.usage.hovered"));
+                builder.add(NarratedElementType.USAGE, Component.translatable("narration.checkbox.usage.hovered"));
             }
         }
     }
 
     @Override
-    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         posUpdater.ifPresent(updater -> setPos(updater.apply((HandledScreenAccessor) parent)));
-
-        // Texture dimensions (assuming 64x64 texture atlas)
-        int textureWidth = 64;
-        int textureHeight = 64;
 
         // Calculate the u/v coordinates based on the state
         float u = this.isHovered() ? 15.0F : 0.0F;
         float v = this.isChecked() ? 15.0F : 0.0F;
 
-        // Draw checkbox using drawTexture with RenderPipelines.GUI_TEXTURED
-        context.drawTexture(
-                RenderPipelines.GUI_TEXTURED,
+        graphics.blit(
+                GuiPipeline.TEXTURED,
                 TEXTURE_CUSTOM,
                 getX(), getY(),
                 u, v,
                 this.width, this.height,
-                textureWidth, textureHeight);
+                TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
         if (this.showMessage) {
-            MinecraftClient minecraftClient = MinecraftClient.getInstance();
-            TextRenderer textRenderer = minecraftClient.textRenderer;
+            Font textRenderer = Minecraft.getInstance().font;
             int textX = getX() - 50;
             int textY = getY() + (this.height - 8) / 2;
-            context.drawText(textRenderer, this.getMessage(), textX, textY, TEXT_COLOR, false);
+            graphics.text(textRenderer, this.getMessage(), textX, textY, TEXT_COLOR, false);
         }
     }
 
@@ -109,13 +104,13 @@ public class CustomCheckboxWidget extends ClickableWidget {
         void onValueChange(CustomCheckboxWidget var1, boolean var2);
     }
 
-    public static CustomCheckboxWidget.Builder builder(HandledScreen<?> parent, Text text) {
+    public static CustomCheckboxWidget.Builder builder(AbstractContainerScreen<?> parent, Component text) {
         return new CustomCheckboxWidget.Builder(parent, text);
     }
 
     @Environment(value=EnvType.CLIENT)
     public static class Builder {
-        private final Text message;
+        private final Component message;
         private boolean showMessage = false;
         private int width = 15;
         private int height = 15;
@@ -123,10 +118,10 @@ public class CustomCheckboxWidget extends ClickableWidget {
         private int y = 0;
         private CustomCheckboxWidget.Callback callback = CustomCheckboxWidget.Callback.EMPTY;
         private boolean checked = false;
-        private final HandledScreen<?> parent;
+        private final AbstractContainerScreen<?> parent;
         private Optional<Function<HandledScreenAccessor, Vec2i>> posUpdater = Optional.empty();
 
-        Builder(HandledScreen<?> parent, Text message) {
+        Builder(AbstractContainerScreen<?> parent, Component message) {
             this.parent = parent;
             this.message = message;
             if (!this.message.getString().isEmpty())
