@@ -29,7 +29,7 @@ to the server.
 
 ## Requirements
 
-- Minecraft 26.4, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4
+- Minecraft 26.4, Fabric Loader 0.20.1
 - Cloth Config 26.4.173 (bundled via jar-in-jar)
 - Java 25, for the Gradle JVM as well as the client
 - A Microsoft account that owns Minecraft
