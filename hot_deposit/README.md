@@ -31,8 +31,19 @@ Client-side only. Nothing is installed on the server.
 - Press the key again mid-run to cancel.
 - A hotbar message reports each stack as it moves.
 
+## Behaviour
+
+Each stack is shift-clicked on its own client tick, because the server advances the
+container's state id after every accepted click. A container therefore fills at roughly
+one stack per 50 ms, and a nearly full container ends the run early for that container
+rather than retrying.
+
 ## Not yet implemented
 
+- An option to leave the hotbar alone. Deposits currently empty the hotbar along with
+  the main inventory; a toggle would let them skip those slots. Slots carry their
+  inventory position, and `Inventory.isHotbarSlot(int)` identifies the hotbar, so the
+  filter fits in the existing slot loop.
 - Silence the container opening and closing while a deposit runs. Each container
   currently plays its open and close sound and animates its lid, which gets loud when
   a deposit covers a wall of chests. The client-side sound and lid animation both come
