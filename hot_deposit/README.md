@@ -64,3 +64,22 @@ export JAVA_HOME=/path/to/jdk-25   # Loom 1.20 refuses to configure on a Java 21
 ./gradlew build          # jar in build/libs/
 ./gradlew runClient      # dev client; loads ../dev_auth so you can log in and test online
 ```
+
+## Publishing to Modrinth
+
+The [Minotaur](https://github.com/modrinth/minotaur) plugin uploads the built jar as a new
+version on [the Modrinth project](https://modrinth.com/mod/hot_deposit).
+
+1. Bump `modrinth_version` in `gradle.properties`. It follows the existing
+   `<minecraft-version>-<release-number>` scheme, for example `26.4-1`.
+2. Upload with a personal access token that has the `CREATE_VERSION` scope
+   (https://modrinth.com/settings/account):
+
+```bash
+export MODRINTH_TOKEN=mrp_...
+./gradlew modrinth -Pchangelog="What changed in this release"
+```
+
+The token is read from `MODRINTH_TOKEN` only, so it never lives in the repo. A version
+number that already exists on the project fails the upload, which makes a repeated run safe.
+Preview the upload without sending it by adding `debugMode = true` to the `modrinth` block.

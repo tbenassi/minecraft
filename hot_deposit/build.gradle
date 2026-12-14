@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
+	id 'com.modrinth.minotaur' version '2.+'
 }
 
 version = project.mod_version
@@ -70,6 +71,21 @@ loom {
 jar {
 	from("LICENSE") {
 		rename { "${it}_${project.base.archivesName.get()}"}
+	}
+}
+
+// Publish to Modrinth: MODRINTH_TOKEN=<token> ./gradlew modrinth -Pchangelog="what changed"
+modrinth {
+	projectId = 'sIkYhZWy'
+	versionNumber = project.modrinth_version
+	// Loom 1.20 emits the remapped jar from `jar`, there is no separate remapJar task
+	uploadFile = tasks.jar
+	gameVersions = ['26.4']
+	versionType = 'release'
+	changelog = project.findProperty('changelog') ?: ''
+
+	dependencies {
+		required.project 'fabric-api'
 	}
 }
 
